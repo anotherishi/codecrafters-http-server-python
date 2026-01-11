@@ -6,7 +6,24 @@ def main():
     client_socket, address = server_socket.accept()
 
     with client_socket:
-        response = b"HTTP/1.1 200 OK\r\n\r\n"
+        request = client_socket.recv(512).split(b"\r\n")
+
+        req_line = request[0]
+        header_end_idx = request.index(b"")
+        headers = request[1:header_end_idx]
+        body = request[-1]
+
+        print("request line:", req_line)
+        print("headers:", headers)
+        print("body:", body)
+
+        req_endpoint = req_line.split()[1]
+
+        if req_endpoint == b"/":
+            response = b"HTTP/1.1 200 OK\r\n\r\n"
+        else:
+            response = b"HTTP/1.1 404 Not Found\r\n\r\n"
+
         client_socket.sendall(response)
 
 
