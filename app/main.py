@@ -1,10 +1,7 @@
 import socket
+import threading
 
-
-def main():
-    server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
-    client_socket, address = server_socket.accept()
-
+def handle_client(client_socket: socket.socket):
     with client_socket:
         request = client_socket.recv(512).split(b"\r\n")
 
@@ -37,7 +34,12 @@ def main():
         client_socket.sendall(response)
 
 
+def main():
+    server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
 
+    while True:
+        client_socket, _ = server_socket.accept()
+        threading.Thread(target=handle_client, args=(client_socket, )).start()
 
 if __name__ == "__main__":
     main()
