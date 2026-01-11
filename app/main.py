@@ -1,5 +1,14 @@
 import socket
 import threading
+import sys
+import os
+
+def get_dir():
+    try:
+        dir = sys.argv[sys.argv.index("--directory") + 1]
+        return dir
+    except (ValueError, IndexError):
+        return 
 
 def handle_client(client_socket: socket.socket):
     with client_socket:
@@ -28,6 +37,16 @@ def handle_client(client_socket: socket.socket):
             ua = ua_item.split()[1]
             response = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(ua)).encode() + b"\r\n\r\n" + ua
 
+        elif b"/files/" in req_endpoint:
+            filename = req_endpoint.split(b"/")[-1]
+            dirname = get_dir()
+            filepath = os.path.join(dirname, filename.decode())
+            if os.path.exists(filepath):
+                f = open(filepath)
+                contents = f.read()
+                response = b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(contents)).encode() + b"\r\n\r\n" + contents.encode()
+            else:
+                response = b"HTTP/1.1 404 Not Found\r\n\r\n"
         else:
             response = b"HTTP/1.1 404 Not Found\r\n\r\n"
 
